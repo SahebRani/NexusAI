@@ -1,0 +1,85 @@
+## .NET gitignore
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ASP.NET
+wwwroot/dist/
+node_modules/
+bundleconfig.user.json
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+NuGet.Config
+
+# Rider
+.idea/
+*.sln.iml
+
+# VS Code
+.vscode/
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Entity Framework migrations (keep folder, ignore generated)
+# **/Migrations/*.cs  <-- uncomment to exclude
+
+# Secrets & Credentials
+appsettings.*.json
+!appsettings.Development.json
+*.pfx
+*.key
+*.pem
+secrets.json
+.env
+.env.*
+
+# Docker volumes (local only)
+docker/postgres_data/
+docker/redis_data/
+
+# Sandbox
+sandbox/
+nexusai-sandbox/
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+coverage*/
+
+# Misc
+*.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak

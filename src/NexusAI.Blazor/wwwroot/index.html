@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyberpunk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#020209" />
+    <meta name="description" content="NexusAI - Agentic Intelligence Platform powered by Microsoft Agent Framework and Ollama" />
+
+    <title>NexusAI | Agentic Intelligence Platform</title>
+
+    <!-- Favicon - cyberpunk hexagon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Core CSS -->
+    <link href="css/cyberpunk.css" rel="stylesheet" />
+    <link href="NexusAI.Blazor.styles.css" rel="stylesheet" />
+</head>
+<body>
+
+    <!-- Matrix rain canvas background -->
+    <canvas id="matrix-canvas" class="matrix-bg"></canvas>
+
+    <div id="app">
+        <!-- Loading screen -->
+        <div id="nexus-loading" style="
+            position: fixed; inset: 0;
+            background: #020209;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            z-index: 9999;
+            font-family: 'Orbitron', sans-serif;">
+
+            <div style="font-size: 3rem; color: #00f5ff; text-shadow: 0 0 20px rgba(0,245,255,0.6); letter-spacing: 0.2em;">
+                NEXUS<span style="color: #ff00aa;">AI</span>
+            </div>
+
+            <div style="display: flex; gap: 6px;">
+                <div class="loading-bar" style="
+                    width: 6px; height: 30px;
+                    background: #00f5ff;
+                    animation: loadBar 1s ease infinite alternate;"></div>
+                <div class="loading-bar" style="
+                    width: 6px; height: 30px;
+                    background: #00f5ff;
+                    animation: loadBar 1s ease 0.15s infinite alternate;"></div>
+                <div class="loading-bar" style="
+                    width: 6px; height: 30px;
+                    background: #ff00aa;
+                    animation: loadBar 1s ease 0.3s infinite alternate;"></div>
+                <div class="loading-bar" style="
+                    width: 6px; height: 30px;
+                    background: #00f5ff;
+                    animation: loadBar 1s ease 0.45s infinite alternate;"></div>
+                <div class="loading-bar" style="
+                    width: 6px; height: 30px;
+                    background: #00f5ff;
+                    animation: loadBar 1s ease 0.6s infinite alternate;"></div>
+            </div>
+
+            <div style="
+                font-family: 'Share Tech Mono', monospace;
+                font-size: 0.75rem;
+                color: #445566;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;">
+                INITIALIZING AGENT NETWORK...
+            </div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui" style="display:none; position:fixed; bottom:2rem; right:2rem; z-index:9999;">
+        <div style="
+            background: rgba(255,50,50,0.15);
+            border: 1px solid rgba(255,50,50,0.4);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            color: #ff5555;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            max-width: 400px;">
+            ⚠ SYSTEM ERROR: An unhandled exception occurred.
+            <a href="" style="color: #00f5ff; text-decoration: underline; margin-left: 0.5rem;">Reload</a>
+        </div>
+    </div>
+
+    <style>
+        @keyframes loadBar {
+            from { opacity: 0.3; transform: scaleY(0.5); }
+            to { opacity: 1; transform: scaleY(1.5); }
+        }
+    </style>
+
+    <script>
+        // Matrix rain effect
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('matrix-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const cols = Math.floor(canvas.width / 20);
+            const drops = Array(cols).fill(1);
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノABCDEF0123456789';
+
+            setInterval(() => {
+                ctx.fillStyle = 'rgba(2, 2, 9, 0.06)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00f5ff';
+                ctx.font = '14px "Share Tech Mono"';
+
+                drops.forEach((y, i) => {
+                    const char = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(char, i * 20, y * 20);
+                    if (y * 20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                });
+            }, 60);
+        });
+    </script>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+
+    <script>
+        // Hide loading screen when Blazor starts
+        Blazor.start().then(() => {
+            const loader = document.getElementById('nexus-loading');
+            if (loader) {
+                loader.style.transition = 'opacity 0.5s ease';
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 500);
+            }
+        });
+    </script>
+</body>
+</html>

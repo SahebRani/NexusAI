@@ -1,0 +1,112 @@
+@using Microsoft.AspNetCore.Components.Routing
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <HeadOutlet />
+</head>
+<body>
+<div class="nexus-layout">
+
+    <!-- Header -->
+    <header class="nexus-header">
+        <div class="nexus-logo">
+            <span class="logo-nexus">NEXUS</span>
+            <span class="logo-ai">AI</span>
+            <span class="logo-dot">_</span>
+        </div>
+        <span class="nexus-tagline">AGENTIC INTELLIGENCE PLATFORM v1.0</span>
+        <div class="flex items-center gap-3" style="margin-left:auto;">
+            <span class="status-dot online" title="Ollama Connected"></span>
+            <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">ONLINE</span>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside class="nexus-sidebar">
+        <div class="nav-section-title">Navigation</div>
+        <NavLink class="nav-item" href="/" Match="NavLinkMatch.All">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+            </svg>
+            Chat
+        </NavLink>
+        <NavLink class="nav-item" href="/knowledge">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+            </svg>
+            Knowledge Base
+        </NavLink>
+        <NavLink class="nav-item" href="/agents">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+            Agents
+        </NavLink>
+        <NavLink class="nav-item" href="/workflows">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+            </svg>
+            Workflows
+        </NavLink>
+        <NavLink class="nav-item" href="/evaluate">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+            </svg>
+            Evaluate
+        </NavLink>
+
+        <div class="nav-section-title" style="margin-top:1rem;">Monitor</div>
+        <NavLink class="nav-item" href="/health">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
+            </svg>
+            System Health
+        </NavLink>
+        <NavLink class="nav-item" href="/alerts">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+            Alerts
+        </NavLink>
+
+        <!-- System status footer -->
+        <div style="margin-top:auto; padding:1rem 1.25rem; border-top:1px solid var(--border-subtle);">
+            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em;">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="status-dot online"></span> Ollama: llama3.2
+                </div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="status-dot online"></span> PostgreSQL
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="status-dot online"></span> Redis
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="nexus-main">
+        <Router AppAssembly="typeof(App).Assembly">
+            <Found Context="routeData">
+                <RouteView RouteData="routeData" DefaultLayout="typeof(EmptyLayout)" />
+                <FocusOnNavigate RouteData="routeData" Selector="h1" />
+            </Found>
+            <NotFound>
+                <div style="text-align:center; padding:4rem; color:var(--text-muted);">
+                    <div style="font-family:var(--font-heading); font-size:4rem; color:var(--neon-magenta); margin-bottom:1rem;">404</div>
+                    <div style="font-family:var(--font-mono);">PAGE NOT FOUND IN THE NETWORK</div>
+                    <a href="/" class="btn" style="margin-top:2rem;">RETURN TO BASE</a>
+                </div>
+            </NotFound>
+        </Router>
+    </main>
+
+</div>
+</body>
+</html>
+
+@code {
+    // App shell - no code needed
+}

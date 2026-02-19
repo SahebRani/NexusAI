@@ -1,0 +1,125 @@
+services:
+
+  # ─── PostgreSQL with pgvector ────────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: nexusai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nexusai
+      POSTGRES_USER: nexusai
+      POSTGRES_PASSWORD: nexusai_dev_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexusai -d nexusai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexusai
+
+  # ─── Redis (session cache) ────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: nexusai-redis
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning --requirepass nexusai_redis_2026
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "nexusai_redis_2026", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - nexusai
+
+  # ─── Jaeger (Distributed Tracing) ─────────────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.61
+    container_name: nexusai-jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC
+      - "4318:4318"     # OTLP HTTP
+    networks:
+      - nexusai
+
+  # ─── Prometheus (Metrics) ─────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: nexusai-prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - nexusai
+
+  # ─── Grafana (Dashboard) ──────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: nexusai-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: nexusai_grafana_2026
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_HTTP_PORT: 3000
+      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-simple-json-datasource
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - nexusai
+
+  # ─── Redis Commander (Redis UI) ───────────────────────────────────────
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: nexusai-redis-ui
+    restart: unless-stopped
+    environment:
+      REDIS_HOSTS: "local:redis:6379:0:nexusai_redis_2026"
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - nexusai
+    profiles:
+      - dev
+
+networks:
+  nexusai:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
